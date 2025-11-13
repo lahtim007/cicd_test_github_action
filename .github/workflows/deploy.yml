@@ -1,1 +1,40 @@
 
+name: CI-CD - Build & Deploy .NET App
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Vérifier la version de .NET installée
+        run: dotnet --info
+
+      - name: Restaurer les dépendances
+        run: dotnet restore ./webapptest/webapptest.csproj
+
+      - name: Compiler le projet
+        run: dotnet build ./webapptest/webapptest.csproj --configuration Release --no-restore
+
+      - name: Publier l'application
+        run: dotnet publish ./webapptest/webapptest.csproj -c Release -o ./publish
+
+      - name: Déployer sur IIS via PowerShell
+        shell: pwsh
+        run: |
+          ./deploy.ps1 `
+            -AppName "webAppTest" `
+            -AppPoolName "webAppTestPool" `
+            -AppPoolIdentity "ApplicationPoolIdentity" `
+            -AppPoolIdentity "AppPoolMyApp" `
+            -AppPoolPassword "${{ secrets.APPPOOL_PASSWORD }}" `
+            -SiteName "webAppTest" `
+            -PhysicalPath "E:\inetpub\wwwroot\webapptest" `
+            -ConnectionString "Server=localhost\\SQLEXPRESS;Database=myappdb;Trusted_Connection=True;TrustServerCertificate=True;"

@@ -1,6 +1,7 @@
 param(
     [string]$AppName = "webAppTest",
-    [string]$AppPoolName = "webAppTestPool",
+    [string]$AppPoolName = "AppPoolMyApp",
+    [string]$AppPoolPassword = "",  # <- mot de passe du compte si nécessaire
     [string]$AppPoolIdentity = "ApplicationPoolIdentity",
     [string]$SiteName = "webAppTest",
     [string]$PhysicalPath = "E:\inetpub\wwwroot\webapptest",
@@ -30,7 +31,7 @@ if (!(Get-WebAppPoolState -Name $AppPoolName -ErrorAction SilentlyContinue)) {
 if ($AppPoolIdentity -ne "ApplicationPoolIdentity") {
     Set-ItemProperty "IIS:\AppPools\$AppPoolName" -Name processModel.identityType -Value 3
     Set-ItemProperty "IIS:\AppPools\$AppPoolName" -Name processModel.userName -Value $AppPoolIdentity
-    Set-ItemProperty "IIS:\AppPools\$AppPoolName" -Name processModel.password -Value "Password123!"
+    Set-ItemProperty "IIS:\AppPools\$AppPoolName" -Name processModel.password -Value $AppPoolPassword
 } else {
     Set-ItemProperty "IIS:\AppPools\$AppPoolName" -Name processModel.identityType -Value 4
 }
